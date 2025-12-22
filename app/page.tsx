@@ -1,5 +1,5 @@
 "use client"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -10,6 +10,7 @@ import { ActivityFiltersComponent, type ActivityFilters } from "@/components/act
 import { useActivityFilters } from "@/hooks/use-activity-filters"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Bike, MapPin, Activity, Clock, Mountain, RefreshCw, LogOut, AlertCircle, CheckCircle, Zap } from "lucide-react"
+import { StravaLogo } from "@/components/strava-logo"
 import { useStrava } from "@/hooks/use-strava"
 import { ActivityList } from "@/components/activity-list"
 
@@ -49,6 +50,12 @@ export default function HomePage() {
   const [filters, setFilters] = useState<ActivityFilters>(defaultFilters)
   const { filteredActivities, activeFilterCount } = useActivityFilters(activities, filters)
   const searchParams = useSearchParams()
+  const [mounted, setMounted] = useState(false)
+
+  // Trigger animations after hydration
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   const handleStravaAuth = () => {
     const clientId = process.env.NEXT_PUBLIC_STRAVA_CLIENT_ID
@@ -104,18 +111,46 @@ export default function HomePage() {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <Card className="w-full max-w-md border-border bg-card/50 backdrop-blur-sm animate-slide-up">
-          <CardHeader className="text-center">
-            <div className="mx-auto mb-4 w-16 h-16 bg-primary rounded-full flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center p-4 relative overflow-hidden">
+        {/* Animated background gradient */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-1/2 -left-1/2 w-full h-full bg-gradient-to-br from-[#FC4C02]/5 via-transparent to-transparent rounded-full blur-3xl animate-pulse" style={{ animationDuration: '4s' }} />
+          <div className="absolute -bottom-1/2 -right-1/2 w-full h-full bg-gradient-to-tl from-blue-500/5 via-transparent to-transparent rounded-full blur-3xl animate-pulse" style={{ animationDuration: '5s', animationDelay: '1s' }} />
+        </div>
+        
+        <Card className={`w-full max-w-md border-border bg-card/80 backdrop-blur-md transition-all duration-700 relative z-10 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}`}>
+          <CardHeader className="text-center pb-2">
+            <div className={`mx-auto mb-4 w-16 h-16 bg-primary rounded-full flex items-center justify-center transition-all duration-500 delay-200 ${mounted ? 'opacity-100 scale-100' : 'opacity-0 scale-75'}`}>
               <Bike className="w-8 h-8 text-primary-foreground" />
             </div>
-            <CardTitle className="font-serif text-3xl font-normal">Strava Rides</CardTitle>
-            <CardDescription className="text-muted-foreground">
-              Connect your Strava account to visualize your bike rides on an interactive map
+            <CardTitle className={`font-serif text-3xl font-normal transition-all duration-500 delay-300 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`}>Strava Rides</CardTitle>
+            <CardDescription className={`text-muted-foreground transition-all duration-500 delay-400 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`}>
+              Visualize all your cycling adventures on one beautiful map
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className={`space-y-5 transition-all duration-500 delay-500 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`}>
+            {/* Feature highlights */}
+            <div className="grid grid-cols-3 gap-3 py-2">
+              <div className="text-center group">
+                <div className="w-10 h-10 mx-auto mb-2 rounded-lg bg-secondary/80 flex items-center justify-center group-hover:bg-[#FC4C02]/10 transition-colors">
+                  <MapPin className="w-5 h-5 text-muted-foreground group-hover:text-[#FC4C02] transition-colors" />
+                </div>
+                <p className="text-[11px] text-muted-foreground leading-tight">All routes<br/>one map</p>
+              </div>
+              <div className="text-center group">
+                <div className="w-10 h-10 mx-auto mb-2 rounded-lg bg-secondary/80 flex items-center justify-center group-hover:bg-[#FC4C02]/10 transition-colors">
+                  <Activity className="w-5 h-5 text-muted-foreground group-hover:text-[#FC4C02] transition-colors" />
+                </div>
+                <p className="text-[11px] text-muted-foreground leading-tight">Filter by<br/>stats</p>
+              </div>
+              <div className="text-center group">
+                <div className="w-10 h-10 mx-auto mb-2 rounded-lg bg-secondary/80 flex items-center justify-center group-hover:bg-[#FC4C02]/10 transition-colors">
+                  <Mountain className="w-5 h-5 text-muted-foreground group-hover:text-[#FC4C02] transition-colors" />
+                </div>
+                <p className="text-[11px] text-muted-foreground leading-tight">Track<br/>elevation</p>
+              </div>
+            </div>
+
             {errorMessage && (
               <Alert variant="destructive">
                 <AlertCircle className="h-4 w-4" />
@@ -146,10 +181,17 @@ export default function HomePage() {
                 </AlertDescription>
               </Alert>
             )}
-            <Button onClick={handleStravaAuth} className="w-full bg-[#FC4C02] hover:bg-[#E04402] text-white">
+            <Button 
+              onClick={handleStravaAuth} 
+              className="w-full bg-[#FC4C02] hover:bg-[#E04402] text-white font-medium h-12 text-base gap-2 transition-all hover:scale-[1.02] active:scale-[0.98]"
+            >
+              <StravaLogo className="w-5 h-5" />
               Connect with Strava
             </Button>
-            <div className="flex justify-center pt-2">
+            <p className="text-[10px] text-muted-foreground text-center">
+              Powered by Strava. We only read your activity data — nothing is stored.
+            </p>
+            <div className="flex justify-center">
               <ThemeToggle />
             </div>
           </CardContent>
