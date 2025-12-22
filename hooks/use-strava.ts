@@ -1,7 +1,9 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
+import { useSearchParams } from "next/navigation"
 import { stravaAPI } from "@/lib/strava-api"
+import { demoUser, demoActivities } from "@/lib/demo-data"
 
 interface StravaUser {
   id: number
@@ -37,11 +39,15 @@ interface UseStravaReturn {
   loading: boolean
   error: string | null
   isAuthenticated: boolean
+  isDemoMode: boolean
   refreshData: () => Promise<void>
   logout: () => void
 }
 
 export function useStrava(): UseStravaReturn {
+  const searchParams = useSearchParams()
+  const isDemoMode = searchParams.get("demo") === "true"
+  
   const [user, setUser] = useState<StravaUser | null>(null)
   const [activities, setActivities] = useState<StravaActivity[]>([])
   const [loading, setLoading] = useState(false)
@@ -49,12 +55,24 @@ export function useStrava(): UseStravaReturn {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
 
   const checkAuthentication = useCallback(() => {
+    // Demo mode is always "authenticated"
+    if (isDemoMode) {
+      setIsAuthenticated(true)
+      return true
+    }
     const authenticated = stravaAPI.isAuthenticated()
     setIsAuthenticated(authenticated)
     return authenticated
-  }, [])
+  }, [isDemoMode])
 
   const fetchUserData = useCallback(async () => {
+    // Use demo data in demo mode
+    if (isDemoMode) {
+      setUser(demoUser as StravaUser)
+      setError(null)
+      return
+    }
+    
     try {
       const userData = await stravaAPI.getAthlete()
       setUser(userData)
@@ -67,10 +85,21 @@ export function useStrava(): UseStravaReturn {
         stravaAPI.clearTokens()
       }
     }
-  }, [])
+  }, [isDemoMode])
 
   const fetchActivities = useCallback(async () => {
     setLoading(true)
+    
+    // Use demo data in demo mode
+    if (isDemoMode) {
+      // Simulate loading delay for realism
+      await new Promise(resolve => setTimeout(resolve, 500))
+      setActivities(demoActivities as StravaActivity[])
+      setError(null)
+      setLoading(false)
+      return
+    }
+    
     try {
       const activitiesData = await stravaAPI.getActivities({ per_page: 50 })
       // Filter for bike rides only
@@ -87,7 +116,7 @@ export function useStrava(): UseStravaReturn {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [isDemoMode])
 
   const refreshData = useCallback(async () => {
     if (!checkAuthentication()) return
@@ -96,12 +125,18 @@ export function useStrava(): UseStravaReturn {
   }, [checkAuthentication, fetchUserData, fetchActivities])
 
   const logout = useCallback(() => {
+    // In demo mode, just redirect to home without demo param
+    if (isDemoMode) {
+      window.location.href = "/"
+      return
+    }
+    
     stravaAPI.clearTokens()
     setUser(null)
     setActivities([])
     setIsAuthenticated(false)
     setError(null)
-  }, [])
+  }, [isDemoMode])
 
   useEffect(() => {
     if (checkAuthentication()) {
@@ -115,6 +150,7 @@ export function useStrava(): UseStravaReturn {
     loading,
     error,
     isAuthenticated,
+    isDemoMode,
     refreshData,
     logout,
   }

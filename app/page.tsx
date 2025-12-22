@@ -45,7 +45,7 @@ const defaultFilters: ActivityFilters = {
 }
 
 export default function HomePage() {
-  const { user, activities, loading, error, isAuthenticated, refreshData, logout } = useStrava()
+  const { user, activities, loading, error, isAuthenticated, isDemoMode, refreshData, logout } = useStrava()
   const [selectedActivity, setSelectedActivity] = useState<StravaActivity | null>(null)
   const [filters, setFilters] = useState<ActivityFilters>(defaultFilters)
   const { filteredActivities, activeFilterCount } = useActivityFilters(activities, filters)
@@ -250,8 +250,20 @@ export default function HomePage() {
           </div>
         </header>
 
+        {/* Demo Mode Banner */}
+        {isDemoMode && (
+          <div className="animate-slide-up delay-100 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="h-5 w-5 rounded-full border border-amber-500/30 bg-amber-500/20 flex items-center justify-center text-amber-500">
+                <Zap className="w-3 h-3" />
+              </div>
+              <p className="text-sm text-amber-200">Demo Mode — Viewing sample data. <a href="/" className="underline hover:text-amber-100">Connect your Strava</a> to see your rides.</p>
+            </div>
+          </div>
+        )}
+
         {/* Success Notification Banner */}
-        {successMessage === "connected" && (
+        {successMessage === "connected" && !isDemoMode && (
           <div className="animate-slide-up delay-100 rounded-lg border border-border bg-card/50 p-4 flex items-center gap-3">
             <div className="h-5 w-5 rounded-full border border-green-500/30 bg-green-500/10 flex items-center justify-center text-green-500">
               <CheckCircle className="w-3 h-3" />
