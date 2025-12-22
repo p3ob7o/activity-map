@@ -4,14 +4,14 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Updated color tokens for Linear-inspired design with better contrast */
-  --background: oklch(1 0 0);
+  /* Light mode colors */
+  --background: oklch(0.985 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
+  --primary: oklch(0.145 0 0);
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
@@ -20,7 +20,7 @@
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
@@ -41,39 +41,39 @@
 }
 
 .dark {
-  /* Enhanced dark mode colors inspired by Linear's dark theme */
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.145 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.145 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.396 0.141 25.723);
-  --destructive-foreground: oklch(0.637 0.237 25.331);
-  --border: oklch(0.269 0 0);
-  --input: oklch(0.269 0 0);
-  --ring: oklch(0.439 0 0);
+  /* Dark mode colors - inspired by the mockup's neutral palette */
+  --background: #171717; /* neutral-900 */
+  --foreground: #d4d4d4; /* neutral-300 */
+  --card: #171717; /* neutral-900 */
+  --card-foreground: #d4d4d4; /* neutral-300 */
+  --popover: #171717;
+  --popover-foreground: #d4d4d4;
+  --primary: #f5f5f5; /* neutral-100 */
+  --primary-foreground: #171717; /* neutral-900 */
+  --secondary: #262626; /* neutral-800 */
+  --secondary-foreground: #d4d4d4;
+  --muted: #262626;
+  --muted-foreground: #737373; /* neutral-500 */
+  --accent: #262626;
+  --accent-foreground: #d4d4d4;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #262626; /* neutral-800 */
+  --input: #0a0a0a; /* neutral-950 */
+  --ring: #404040; /* neutral-700 */
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar: #1f1f1f;
+  --sidebar-foreground: #d4d4d4;
   --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.269 0 0);
-  --sidebar-ring: oklch(0.439 0 0);
+  --sidebar-primary-foreground: #f5f5f5;
+  --sidebar-accent: #262626;
+  --sidebar-accent-foreground: #d4d4d4;
+  --sidebar-border: #262626;
+  --sidebar-ring: #404040;
 }
 
 @theme inline {
@@ -113,27 +113,74 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  
+  /* Custom font families */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-pt-serif), ui-serif, Georgia, serif;
 }
+
+/* Custom animations from mockup */
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-up {
+  animation: slideInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
+}
+
+.delay-100 { animation-delay: 100ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-400 { animation-delay: 400ms; }
+.delay-500 { animation-delay: 500ms; }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  
   body {
     @apply bg-background text-foreground;
-    font-family: var(--font-body);
-    /* Added smoother font rendering */
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+  
   h1,
   h2,
   h3,
   h4,
   h5,
   h6 {
-    font-family: var(--font-heading);
-    font-weight: 600;
+    font-family: var(--font-serif);
+    font-weight: 400;
+  }
+
+  /* Custom scrollbar styling matching mockup */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #171717;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #262626;
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #404040;
   }
 
   /* Enhanced touch targets and mobile interactions */
@@ -142,7 +189,6 @@
       touch-action: manipulation;
     }
 
-    /* Ensure minimum touch target sizes on mobile */
     button,
     [role="button"],
     input[type="button"],
@@ -151,34 +197,34 @@
       min-width: 44px;
     }
 
-    /* Improve text readability on small screens */
     .text-xs {
       font-size: 0.75rem;
       line-height: 1.2;
     }
   }
-
-  /* Enhanced scrollbar styling for dark mode */
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: hsl(var(--muted-foreground) / 0.3);
-    border-radius: 3px;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--muted-foreground) / 0.5);
-  }
 }
 
-/* Added custom responsive utilities */
+/* Utility classes for the new design */
+.font-serif {
+  font-family: var(--font-serif);
+}
+
+.font-sans {
+  font-family: var(--font-sans);
+}
+
+/* Success indicator styles */
+.success-indicator {
+  @apply h-5 w-5 rounded-full border border-green-500/30 bg-green-500/10 flex items-center justify-center text-green-500;
+}
+
+/* Input focus styling matching mockup */
+input:focus,
+input:focus-visible {
+  @apply border-blue-500/50 ring-1 ring-blue-500/50 outline-none;
+}
+
+/* Custom responsive utilities */
 @media (min-width: 480px) {
   .xs\:inline {
     display: inline;

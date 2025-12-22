@@ -1,13 +1,12 @@
 "use client"
 
 import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
-import { Search, Filter, X, ChevronDown, ChevronUp, Calendar, MapPin, Mountain, Activity } from "lucide-react"
+import { Search, Filter, X, ChevronUp, Calendar, MapPin, Mountain, Zap, CalendarDays } from "lucide-react"
 
 export interface ActivityFilters {
   searchQuery: string
@@ -34,7 +33,7 @@ export function ActivityFiltersComponent({
   onClearFilters,
   activeFilterCount,
 }: ActivityFiltersProps) {
-  const [isOpen, setIsOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(true)
 
   const updateFilter = (key: keyof ActivityFilters, value: string) => {
     onFiltersChange({
@@ -46,101 +45,109 @@ export function ActivityFiltersComponent({
   const hasActiveFilters = activeFilterCount > 0
 
   return (
-    <Card>
+    <section className="rounded-xl border border-border bg-card overflow-hidden">
       <Collapsible open={isOpen} onOpenChange={setIsOpen}>
         <CollapsibleTrigger asChild>
-          <CardHeader className="cursor-pointer hover:bg-muted/50 transition-colors">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 min-w-0 flex-1">
-                <Filter className="w-4 h-4 flex-shrink-0" />
-                <CardTitle className="text-base sm:text-lg truncate">Filters & Search</CardTitle>
-                {hasActiveFilters && (
-                  <Badge variant="secondary" className="ml-2 text-xs px-2 py-0.5">
-                    {activeFilterCount}
-                  </Badge>
-                )}
-              </div>
-              <div className="flex items-center gap-2 flex-shrink-0">
-                {hasActiveFilters && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      onClearFilters()
-                    }}
-                    className="h-7 px-2 text-xs"
-                  >
-                    <X className="w-3 h-3 sm:mr-1" />
-                    <span className="hidden sm:inline">Clear</span>
-                  </Button>
-                )}
-                {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          <button className="w-full text-left p-6 border-b border-border flex items-center justify-between cursor-pointer hover:bg-secondary/30 transition-colors focus:outline-none group">
+            <div className="flex items-center gap-3">
+              <Filter className="w-4 h-4 text-muted-foreground" />
+              <h2 className="font-serif text-xl md:text-2xl text-foreground font-normal">Filters & Search</h2>
+              {hasActiveFilters && (
+                <Badge variant="secondary" className="ml-2 text-xs px-2 py-0.5">
+                  {activeFilterCount}
+                </Badge>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              {hasActiveFilters && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onClearFilters()
+                  }}
+                  className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
+                >
+                  <X className="w-3 h-3 sm:mr-1" />
+                  <span className="hidden sm:inline">Clear</span>
+                </Button>
+              )}
+              <div className={`transition-transform duration-300 ${isOpen ? '' : 'rotate-180'}`}>
+                <ChevronUp className="w-4 h-4 text-muted-foreground group-hover:text-foreground" />
               </div>
             </div>
-            <CardDescription className="text-sm">Filter and search your bike rides</CardDescription>
-          </CardHeader>
+          </button>
         </CollapsibleTrigger>
-        <CollapsibleContent>
-          <CardContent className="space-y-4 sm:space-y-6">
+        
+        <CollapsibleContent className="transition-all duration-300 ease-in-out overflow-hidden">
+          <div className="p-6 space-y-6">
             {/* Search */}
             <div className="space-y-2">
-              <Label htmlFor="search" className="flex items-center gap-2 text-sm">
-                <Search className="w-4 h-4" />
+              <Label htmlFor="search" className="text-xs text-muted-foreground font-medium ml-1">
                 Search rides
               </Label>
-              <Input
-                id="search"
-                placeholder="Search by ride name..."
-                value={filters.searchQuery}
-                onChange={(e) => updateFilter("searchQuery", e.target.value)}
-                className="text-sm"
-              />
+              <div className="relative group">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-blue-500 transition-colors" />
+                <Input
+                  id="search"
+                  placeholder="Search by ride name..."
+                  value={filters.searchQuery}
+                  onChange={(e) => updateFilter("searchQuery", e.target.value)}
+                  className="w-full bg-input border border-border rounded-lg py-2.5 pl-10 pr-4 text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 transition-all"
+                />
+              </div>
             </div>
 
             {/* Date Range */}
-            <div className="space-y-3">
-              <Label className="flex items-center gap-2 text-sm">
-                <Calendar className="w-4 h-4" />
-                Date Range
-              </Label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <Label htmlFor="dateFrom" className="text-xs text-muted-foreground">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Calendar className="w-3.5 h-3.5" />
+                <span className="text-xs font-medium">Date Range</span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="dateFrom" className="block text-[10px] text-muted-foreground mb-1.5 ml-1">
                     From
                   </Label>
-                  <Input
-                    id="dateFrom"
-                    type="date"
-                    value={filters.dateFrom}
-                    onChange={(e) => updateFilter("dateFrom", e.target.value)}
-                    className="text-sm"
-                  />
+                  <div className="relative">
+                    <Input
+                      id="dateFrom"
+                      type="date"
+                      placeholder="yyyy-mm-dd"
+                      value={filters.dateFrom}
+                      onChange={(e) => updateFilter("dateFrom", e.target.value)}
+                      className="w-full bg-input border border-border rounded-lg py-2.5 px-3 text-sm text-foreground focus:outline-none focus:border-blue-500/50 transition-all"
+                    />
+                  </div>
                 </div>
-                <div className="space-y-1">
-                  <Label htmlFor="dateTo" className="text-xs text-muted-foreground">
+                <div>
+                  <Label htmlFor="dateTo" className="block text-[10px] text-muted-foreground mb-1.5 ml-1">
                     To
                   </Label>
-                  <Input
-                    id="dateTo"
-                    type="date"
-                    value={filters.dateTo}
-                    onChange={(e) => updateFilter("dateTo", e.target.value)}
-                    className="text-sm"
-                  />
+                  <div className="relative">
+                    <Input
+                      id="dateTo"
+                      type="date"
+                      placeholder="yyyy-mm-dd"
+                      value={filters.dateTo}
+                      onChange={(e) => updateFilter("dateTo", e.target.value)}
+                      className="w-full bg-input border border-border rounded-lg py-2.5 px-3 text-sm text-foreground focus:outline-none focus:border-blue-500/50 transition-all"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
 
-            {/* Distance Range */}
-            <div className="space-y-3">
-              <Label className="flex items-center gap-2 text-sm">
-                <MapPin className="w-4 h-4" />
-                Distance (km)
-              </Label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <Label htmlFor="minDistance" className="text-xs text-muted-foreground">
+            {/* Distance */}
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <MapPin className="w-3.5 h-3.5" />
+                <span className="text-xs font-medium">Distance (km)</span>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="minDistance" className="block text-[10px] text-muted-foreground mb-1.5 ml-1">
                     Min
                   </Label>
                   <Input
@@ -151,11 +158,11 @@ export function ActivityFiltersComponent({
                     step="0.1"
                     value={filters.minDistance}
                     onChange={(e) => updateFilter("minDistance", e.target.value)}
-                    className="text-sm"
+                    className="w-full bg-input border border-border rounded-lg py-2.5 px-3 text-sm text-foreground focus:outline-none focus:border-blue-500/50 transition-all"
                   />
                 </div>
-                <div className="space-y-1">
-                  <Label htmlFor="maxDistance" className="text-xs text-muted-foreground">
+                <div>
+                  <Label htmlFor="maxDistance" className="block text-[10px] text-muted-foreground mb-1.5 ml-1">
                     Max
                   </Label>
                   <Input
@@ -166,21 +173,21 @@ export function ActivityFiltersComponent({
                     step="0.1"
                     value={filters.maxDistance}
                     onChange={(e) => updateFilter("maxDistance", e.target.value)}
-                    className="text-sm"
+                    className="w-full bg-input border border-border rounded-lg py-2.5 px-3 text-sm text-foreground focus:outline-none focus:border-blue-500/50 transition-all"
                   />
                 </div>
               </div>
             </div>
 
-            {/* Elevation Range */}
-            <div className="space-y-3">
-              <Label className="flex items-center gap-2 text-sm">
-                <Mountain className="w-4 h-4" />
-                Elevation Gain (m)
-              </Label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <Label htmlFor="minElevation" className="text-xs text-muted-foreground">
+            {/* Elevation */}
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Mountain className="w-3.5 h-3.5" />
+                <span className="text-xs font-medium">Elevation Gain (m)</span>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="minElevation" className="block text-[10px] text-muted-foreground mb-1.5 ml-1">
                     Min
                   </Label>
                   <Input
@@ -190,11 +197,11 @@ export function ActivityFiltersComponent({
                     min="0"
                     value={filters.minElevation}
                     onChange={(e) => updateFilter("minElevation", e.target.value)}
-                    className="text-sm"
+                    className="w-full bg-input border border-border rounded-lg py-2.5 px-3 text-sm text-foreground focus:outline-none focus:border-blue-500/50 transition-all"
                   />
                 </div>
-                <div className="space-y-1">
-                  <Label htmlFor="maxElevation" className="text-xs text-muted-foreground">
+                <div>
+                  <Label htmlFor="maxElevation" className="block text-[10px] text-muted-foreground mb-1.5 ml-1">
                     Max
                   </Label>
                   <Input
@@ -204,21 +211,21 @@ export function ActivityFiltersComponent({
                     min="0"
                     value={filters.maxElevation}
                     onChange={(e) => updateFilter("maxElevation", e.target.value)}
-                    className="text-sm"
+                    className="w-full bg-input border border-border rounded-lg py-2.5 px-3 text-sm text-foreground focus:outline-none focus:border-blue-500/50 transition-all"
                   />
                 </div>
               </div>
             </div>
 
-            {/* Speed Range */}
-            <div className="space-y-3">
-              <Label className="flex items-center gap-2 text-sm">
-                <Activity className="w-4 h-4" />
-                Average Speed (km/h)
-              </Label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <Label htmlFor="minSpeed" className="text-xs text-muted-foreground">
+            {/* Speed */}
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Zap className="w-3.5 h-3.5" />
+                <span className="text-xs font-medium">Average Speed (km/h)</span>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="minSpeed" className="block text-[10px] text-muted-foreground mb-1.5 ml-1">
                     Min
                   </Label>
                   <Input
@@ -229,11 +236,11 @@ export function ActivityFiltersComponent({
                     step="0.1"
                     value={filters.minSpeed}
                     onChange={(e) => updateFilter("minSpeed", e.target.value)}
-                    className="text-sm"
+                    className="w-full bg-input border border-border rounded-lg py-2.5 px-3 text-sm text-foreground focus:outline-none focus:border-blue-500/50 transition-all"
                   />
                 </div>
-                <div className="space-y-1">
-                  <Label htmlFor="maxSpeed" className="text-xs text-muted-foreground">
+                <div>
+                  <Label htmlFor="maxSpeed" className="block text-[10px] text-muted-foreground mb-1.5 ml-1">
                     Max
                   </Label>
                   <Input
@@ -244,14 +251,14 @@ export function ActivityFiltersComponent({
                     step="0.1"
                     value={filters.maxSpeed}
                     onChange={(e) => updateFilter("maxSpeed", e.target.value)}
-                    className="text-sm"
+                    className="w-full bg-input border border-border rounded-lg py-2.5 px-3 text-sm text-foreground focus:outline-none focus:border-blue-500/50 transition-all"
                   />
                 </div>
               </div>
             </div>
-          </CardContent>
+          </div>
         </CollapsibleContent>
       </Collapsible>
-    </Card>
+    </section>
   )
 }

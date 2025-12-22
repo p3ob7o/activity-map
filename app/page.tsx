@@ -9,7 +9,7 @@ import { InteractiveMap } from "@/components/interactive-map"
 import { ActivityFiltersComponent, type ActivityFilters } from "@/components/activity-filters"
 import { useActivityFilters } from "@/hooks/use-activity-filters"
 import { ThemeToggle } from "@/components/theme-toggle"
-import { Bike, MapPin, Activity, Clock, Mountain, RefreshCw, LogOut, AlertCircle, CheckCircle } from "lucide-react"
+import { Bike, MapPin, Activity, Clock, Mountain, RefreshCw, LogOut, AlertCircle, CheckCircle, Zap } from "lucide-react"
 import { useStrava } from "@/hooks/use-strava"
 import { ActivityList } from "@/components/activity-list"
 
@@ -72,37 +72,46 @@ export default function HomePage() {
   }
 
   const formatDistance = (meters: number) => {
-    return (meters / 1000).toFixed(1) + " km"
+    return (meters / 1000).toFixed(1)
   }
 
   const formatTime = (seconds: number) => {
     const hours = Math.floor(seconds / 3600)
     const minutes = Math.floor((seconds % 3600) / 60)
-    return `${hours}h ${minutes}m`
+    return { hours, minutes }
   }
 
   const formatElevation = (meters: number) => {
-    return Math.round(meters) + " m"
+    return Math.round(meters)
   }
 
   const formatSpeed = (metersPerSecond: number) => {
-    return (metersPerSecond * 3.6).toFixed(1) + " km/h"
+    return (metersPerSecond * 3.6).toFixed(1)
   }
 
   // Show success/error messages from URL params
   const successMessage = searchParams.get("success")
   const errorMessage = searchParams.get("error")
 
+  // Calculate totals
+  const totalDistance = filteredActivities.reduce((sum, activity) => sum + activity.distance, 0)
+  const totalTime = filteredActivities.reduce((sum, activity) => sum + activity.moving_time, 0)
+  const totalElevation = filteredActivities.reduce((sum, activity) => sum + activity.total_elevation_gain, 0)
+  const avgSpeed = filteredActivities.length > 0
+    ? filteredActivities.reduce((sum, activity) => sum + activity.average_speed, 0) / filteredActivities.length
+    : 0
+  const formattedTime = formatTime(totalTime)
+
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <Card className="w-full max-w-md">
+        <Card className="w-full max-w-md border-border bg-card/50 backdrop-blur-sm animate-slide-up">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4 w-16 h-16 bg-primary rounded-full flex items-center justify-center">
               <Bike className="w-8 h-8 text-primary-foreground" />
             </div>
-            <CardTitle className="text-2xl">Strava Ride Tracker</CardTitle>
-            <CardDescription>
+            <CardTitle className="font-serif text-3xl font-normal">Strava Rides</CardTitle>
+            <CardDescription className="text-muted-foreground">
               Connect your Strava account to visualize your bike rides on an interactive map
             </CardDescription>
           </CardHeader>
@@ -150,57 +159,75 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="border-b bg-card/50 backdrop-blur-sm sticky top-0 z-50">
-        <div className="container mx-auto px-3 py-2">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3 min-w-0 flex-1">
-              <div className="w-7 h-7 bg-primary rounded-md flex items-center justify-center flex-shrink-0">
-                <Bike className="w-4 h-4 text-primary-foreground" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <h1 className="text-sm font-semibold truncate">Strava Rides</h1>
-                <p className="text-xs text-muted-foreground truncate">{user?.firstname || "Cyclist"}</p>
-              </div>
+    <div className="min-h-screen bg-background text-foreground p-4 md:p-8">
+      {/* Main Container */}
+      <main className="max-w-6xl mx-auto space-y-8">
+        {/* Header */}
+        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 animate-slide-up">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium">
+              <button className="hover:text-foreground transition-colors">strava-ride-tracker</button>
+              <span className="opacity-50">/</span>
+              <span className="text-foreground">success=connected</span>
             </div>
-            <div className="flex items-center gap-1 flex-shrink-0">
-              <Badge variant="secondary" className="gap-1 text-xs px-2 py-0.5 h-6">
-                <Activity className="w-3 h-3" />
-                {filteredActivities.length}
-                {activeFilterCount > 0 && <span className="text-muted-foreground">/{activities.length}</span>}
-              </Badge>
-              <ThemeToggle />
-              <Button variant="ghost" size="sm" onClick={refreshData} disabled={loading} className="gap-1 h-7 px-2">
-                <RefreshCw className={`w-3 h-3 ${loading ? "animate-spin" : ""}`} />
-              </Button>
-              <Button variant="ghost" size="sm" onClick={logout} className="gap-1 h-7 px-2">
-                <LogOut className="w-3 h-3" />
-              </Button>
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
+                <Bike className="w-5 h-5" />
+              </div>
+              <div>
+                <h1 className="font-serif text-3xl md:text-5xl text-foreground font-normal tracking-normal">Strava Rides</h1>
+                <p className="text-xs text-muted-foreground">Connected as {user?.firstname || "Cyclist"}</p>
+              </div>
             </div>
           </div>
-        </div>
-      </header>
 
-      {/* Main Content */}
-      <main className="container mx-auto px-3 py-3">
-        {/* Success Message */}
+          <div className="flex items-center gap-2">
+            <Badge variant="secondary" className="h-8 px-3 rounded-md bg-secondary border border-border text-muted-foreground text-xs hover:bg-accent hover:text-foreground transition-all flex items-center gap-2">
+              <Activity className="w-3.5 h-3.5" />
+              <span>{filteredActivities.length}</span>
+              {activeFilterCount > 0 && <span className="text-muted-foreground">/{activities.length}</span>}
+            </Badge>
+            <ThemeToggle />
+            <Button 
+              variant="ghost" 
+              size="icon"
+              onClick={refreshData} 
+              disabled={loading} 
+              className="h-8 w-8 rounded-md border border-transparent hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="icon"
+              onClick={logout} 
+              className="h-8 w-8 rounded-md border border-transparent hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <LogOut className="w-4 h-4" />
+            </Button>
+          </div>
+        </header>
+
+        {/* Success Notification Banner */}
         {successMessage === "connected" && (
-          <Alert className="mb-4 sm:mb-6">
-            <CheckCircle className="h-4 w-4" />
-            <AlertDescription>Successfully connected to Strava! Your rides are now being loaded.</AlertDescription>
-          </Alert>
+          <div className="animate-slide-up delay-100 rounded-lg border border-border bg-card/50 p-4 flex items-center gap-3">
+            <div className="h-5 w-5 rounded-full border border-green-500/30 bg-green-500/10 flex items-center justify-center text-green-500">
+              <CheckCircle className="w-3 h-3" />
+            </div>
+            <p className="text-sm text-muted-foreground">Successfully connected to Strava! Your rides are now being loaded.</p>
+          </div>
         )}
 
         {/* Error Message */}
         {error && (
-          <Alert variant="destructive" className="mb-4 sm:mb-6">
+          <Alert variant="destructive" className="animate-slide-up delay-100">
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
 
-        <div className="mb-3">
+        {/* Filters Section */}
+        <div className="animate-slide-up delay-200">
           <ActivityFiltersComponent
             filters={filters}
             onFiltersChange={setFilters}
@@ -209,95 +236,77 @@ export default function HomePage() {
           />
         </div>
 
-        <div className="grid gap-2 grid-cols-4 mb-4">
-          <Card className="border-0 bg-card/50">
-            <CardContent className="p-3">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-medium text-muted-foreground">Distance</span>
-                <MapPin className="h-3 w-3 text-muted-foreground" />
-              </div>
-              <div className="text-lg font-bold text-foreground">
-                {formatDistance(filteredActivities.reduce((sum, activity) => sum + activity.distance, 0))}
-              </div>
-              {activeFilterCount > 0 && (
-                <p className="text-xs text-muted-foreground">
-                  of {formatDistance(activities.reduce((sum, activity) => sum + activity.distance, 0))}
-                </p>
-              )}
-            </CardContent>
-          </Card>
+        {/* Stats Grid */}
+        <section className="animate-slide-up delay-300 grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8 px-2">
+          {/* Distance */}
+          <div className="group relative">
+            <div className="flex justify-between items-start mb-2">
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Distance</span>
+              <MapPin className="w-4 h-4 text-muted-foreground group-hover:text-blue-500 transition-colors" />
+            </div>
+            <div className="flex items-baseline gap-1">
+              <span className="font-serif text-2xl md:text-3xl text-foreground font-normal">{formatDistance(totalDistance)}</span>
+              <span className="text-sm text-muted-foreground font-medium">km</span>
+            </div>
+          </div>
 
-          <Card className="border-0 bg-card/50">
-            <CardContent className="p-3">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-medium text-muted-foreground">Time</span>
-                <Clock className="h-3 w-3 text-muted-foreground" />
-              </div>
-              <div className="text-lg font-bold text-foreground">
-                {formatTime(filteredActivities.reduce((sum, activity) => sum + activity.moving_time, 0))}
-              </div>
-              {activeFilterCount > 0 && (
-                <p className="text-xs text-muted-foreground">
-                  of {formatTime(activities.reduce((sum, activity) => sum + activity.moving_time, 0))}
-                </p>
-              )}
-            </CardContent>
-          </Card>
+          {/* Time */}
+          <div className="group relative">
+            <div className="flex justify-between items-start mb-2">
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Time</span>
+              <Clock className="w-4 h-4 text-muted-foreground group-hover:text-blue-500 transition-colors" />
+            </div>
+            <div className="flex items-baseline gap-1">
+              <span className="font-serif text-2xl md:text-3xl text-foreground font-normal">{formattedTime.hours}h</span>
+              <span className="font-serif text-2xl md:text-3xl text-foreground font-normal">{formattedTime.minutes}m</span>
+            </div>
+          </div>
 
-          <Card className="border-0 bg-card/50">
-            <CardContent className="p-3">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-medium text-muted-foreground">Elevation</span>
-                <Mountain className="h-3 w-3 text-muted-foreground" />
-              </div>
-              <div className="text-lg font-bold text-foreground">
-                {formatElevation(filteredActivities.reduce((sum, activity) => sum + activity.total_elevation_gain, 0))}
-              </div>
-              {activeFilterCount > 0 && (
-                <p className="text-xs text-muted-foreground">
-                  of {formatElevation(activities.reduce((sum, activity) => sum + activity.total_elevation_gain, 0))}
-                </p>
-              )}
-            </CardContent>
-          </Card>
+          {/* Elevation */}
+          <div className="group relative">
+            <div className="flex justify-between items-start mb-2">
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Elevation</span>
+              <Mountain className="w-4 h-4 text-muted-foreground group-hover:text-blue-500 transition-colors" />
+            </div>
+            <div className="flex items-baseline gap-1">
+              <span className="font-serif text-2xl md:text-3xl text-foreground font-normal">{formatElevation(totalElevation)}</span>
+              <span className="text-sm text-muted-foreground font-medium">m</span>
+            </div>
+          </div>
 
-          <Card className="border-0 bg-card/50">
-            <CardContent className="p-3">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-medium text-muted-foreground">Avg Speed</span>
-                <Activity className="h-3 w-3 text-muted-foreground" />
-              </div>
-              <div className="text-lg font-bold text-foreground">
-                {filteredActivities.length > 0
-                  ? formatSpeed(
-                      filteredActivities.reduce((sum, activity) => sum + activity.average_speed, 0) /
-                        filteredActivities.length,
-                    )
-                  : "0.0 km/h"}
-              </div>
-            </CardContent>
-          </Card>
+          {/* Avg Speed */}
+          <div className="group relative">
+            <div className="flex justify-between items-start mb-2">
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Avg Speed</span>
+              <Zap className="w-4 h-4 text-muted-foreground group-hover:text-blue-500 transition-colors" />
+            </div>
+            <div className="flex items-baseline gap-1">
+              <span className="font-serif text-2xl md:text-3xl text-foreground font-normal">{formatSpeed(avgSpeed)}</span>
+              <span className="text-sm text-muted-foreground font-medium">km/h</span>
+            </div>
+          </div>
+        </section>
+
+        {/* Map Section */}
+        <div className="animate-slide-up delay-400">
+          <InteractiveMap
+            activities={filteredActivities}
+            selectedActivity={selectedActivity}
+            onActivitySelect={setSelectedActivity}
+          />
         </div>
 
-        <div className="grid gap-4 xl:grid-cols-[1fr,400px] h-[calc(100vh-280px)] min-h-[500px]">
-          <div className="min-h-0">
-            <InteractiveMap
-              activities={filteredActivities}
-              selectedActivity={selectedActivity}
-              onActivitySelect={setSelectedActivity}
-            />
-          </div>
-          <div className="min-h-0 xl:overflow-hidden">
-            <ActivityList
-              activities={filteredActivities}
-              selectedActivity={selectedActivity}
-              onActivitySelect={setSelectedActivity}
-              activeFilterCount={activeFilterCount}
-              onClearFilters={handleClearFilters}
-              onRefreshData={refreshData}
-              loading={loading}
-            />
-          </div>
+        {/* Activity List - Hidden on larger screens as map shows activities */}
+        <div className="animate-slide-up delay-500 xl:hidden">
+          <ActivityList
+            activities={filteredActivities}
+            selectedActivity={selectedActivity}
+            onActivitySelect={setSelectedActivity}
+            activeFilterCount={activeFilterCount}
+            onClearFilters={handleClearFilters}
+            onRefreshData={refreshData}
+            loading={loading}
+          />
         </div>
       </main>
     </div>

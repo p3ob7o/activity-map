@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Bike, ChevronLeft, ChevronRight } from "lucide-react"
 
@@ -65,55 +64,56 @@ export function ActivityList({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-lg sm:text-xl">
+    <section className="rounded-xl border border-border bg-card overflow-hidden">
+      <div className="p-6 border-b border-border">
+        <h2 className="font-serif text-xl md:text-2xl text-foreground font-normal">
           {activeFilterCount > 0 ? "Filtered Rides" : "Recent Rides"}
-        </CardTitle>
-        <CardDescription className="text-sm">
+        </h2>
+        <p className="text-sm text-muted-foreground mt-1">
           {activeFilterCount > 0
             ? `Showing ${activities.length} rides matching your filters`
             : "Your latest cycling activities"}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+        </p>
+      </div>
+      
+      <div className="p-6">
         {loading ? (
           <div className="text-center py-8">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-            <p className="mt-2 text-muted-foreground">Loading rides...</p>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto"></div>
+            <p className="mt-2 text-muted-foreground text-sm">Loading rides...</p>
           </div>
         ) : activities.length > 0 ? (
           <div className="space-y-4">
-            <div className="space-y-3">
+            <div className="space-y-2">
               {currentActivities.map((activity) => (
                 <div
                   key={activity.id}
-                  className={`flex items-center justify-between p-2 border rounded-md hover:bg-muted/50 transition-colors cursor-pointer text-xs ${
-                    selectedActivity?.id === activity.id ? "bg-muted border-primary" : ""
+                  className={`flex items-center justify-between p-3 border border-border rounded-lg hover:bg-secondary/50 transition-colors cursor-pointer ${
+                    selectedActivity?.id === activity.id ? "bg-secondary border-blue-500/50" : ""
                   }`}
                   onClick={() => onActivitySelect?.(activity)}
                 >
                   <div className="flex-1 min-w-0 pr-3">
-                    <h3 className="font-medium truncate text-xs">{activity.name}</h3>
-                    <p className="text-[10px] text-muted-foreground">
+                    <h3 className="font-medium text-sm text-foreground truncate">{activity.name}</h3>
+                    <p className="text-xs text-muted-foreground">
                       {new Date(activity.start_date).toLocaleDateString("en-US", {
                         month: "short",
                         day: "numeric",
                       })}
                     </p>
                   </div>
-                  <div className="flex gap-3 text-[10px] flex-shrink-0">
-                    <div className="text-center min-w-[35px]">
-                      <div className="font-medium">{formatDistance(activity.distance)}</div>
+                  <div className="flex gap-4 text-xs flex-shrink-0">
+                    <div className="text-center min-w-[45px]">
+                      <div className="font-serif text-sm text-foreground">{formatDistance(activity.distance)}</div>
                     </div>
-                    <div className="text-center min-w-[30px]">
-                      <div className="font-medium">{formatTime(activity.moving_time)}</div>
+                    <div className="text-center min-w-[40px]">
+                      <div className="font-serif text-sm text-foreground">{formatTime(activity.moving_time)}</div>
                     </div>
-                    <div className="text-center min-w-[30px]">
-                      <div className="font-medium">{formatElevation(activity.total_elevation_gain)}</div>
+                    <div className="text-center min-w-[35px] hidden sm:block">
+                      <div className="font-serif text-sm text-foreground">{formatElevation(activity.total_elevation_gain)}</div>
                     </div>
-                    <div className="text-center min-w-[35px]">
-                      <div className="font-medium">{formatSpeed(activity.average_speed)}</div>
+                    <div className="text-center min-w-[45px] hidden md:block">
+                      <div className="font-serif text-sm text-foreground">{formatSpeed(activity.average_speed)}</div>
                     </div>
                   </div>
                 </div>
@@ -121,9 +121,9 @@ export function ActivityList({
             </div>
 
             {totalPages > 1 && (
-              <div className="flex items-center justify-between pt-4 border-t">
-                <div className="text-sm text-muted-foreground">
-                  Showing {startIndex + 1}-{Math.min(endIndex, activities.length)} of {activities.length} rides
+              <div className="flex items-center justify-between pt-4 border-t border-border">
+                <div className="text-xs text-muted-foreground">
+                  Showing {startIndex + 1}-{Math.min(endIndex, activities.length)} of {activities.length}
                 </div>
                 <div className="flex items-center gap-2">
                   <Button
@@ -131,19 +131,19 @@ export function ActivityList({
                     size="sm"
                     onClick={() => goToPage(currentPage - 1)}
                     disabled={currentPage === 1}
-                    className="bg-transparent"
+                    className="h-8 w-8 p-0 bg-secondary border-border text-foreground hover:bg-accent"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </Button>
-                  <span className="text-sm font-medium">
-                    {currentPage} of {totalPages}
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {currentPage} / {totalPages}
                   </span>
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => goToPage(currentPage + 1)}
                     disabled={currentPage === totalPages}
-                    className="bg-transparent"
+                    className="h-8 w-8 p-0 bg-secondary border-border text-foreground hover:bg-accent"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </Button>
@@ -154,21 +154,29 @@ export function ActivityList({
         ) : activeFilterCount > 0 ? (
           <div className="text-center py-8">
             <Bike className="w-12 h-12 text-muted-foreground mx-auto mb-2" />
-            <p className="text-muted-foreground">No rides match your current filters</p>
-            <Button onClick={onClearFilters} variant="outline" className="mt-4 bg-transparent">
+            <p className="text-muted-foreground text-sm">No rides match your current filters</p>
+            <Button 
+              onClick={onClearFilters} 
+              variant="outline" 
+              className="mt-4 bg-secondary border-border text-foreground hover:bg-accent"
+            >
               Clear Filters
             </Button>
           </div>
         ) : (
           <div className="text-center py-8">
             <Bike className="w-12 h-12 text-muted-foreground mx-auto mb-2" />
-            <p className="text-muted-foreground">No bike rides found</p>
-            <Button onClick={onRefreshData} variant="outline" className="mt-4 bg-transparent">
+            <p className="text-muted-foreground text-sm">No bike rides found</p>
+            <Button 
+              onClick={onRefreshData} 
+              variant="outline" 
+              className="mt-4 bg-secondary border-border text-foreground hover:bg-accent"
+            >
               Refresh Data
             </Button>
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   )
 }
