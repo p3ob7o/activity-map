@@ -33,7 +33,7 @@ export function ActivityFiltersComponent({
   onClearFilters,
   activeFilterCount,
 }: ActivityFiltersProps) {
-  const [isOpen, setIsOpen] = useState(true)
+  const [isOpen, setIsOpen] = useState(false)
 
   const updateFilter = (key: keyof ActivityFilters, value: string) => {
     onFiltersChange({

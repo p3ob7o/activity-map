@@ -30,12 +30,33 @@ interface InteractiveMapProps {
   onActivitySelect?: (activity: StravaActivity | null) => void
 }
 
+// Default fallback location (Vienna) and city-level zoom
+const DEFAULT_CENTER: [number, number] = [48.2082, 16.3738]
+const DEFAULT_ZOOM = 12 // City-level zoom
+
 export function InteractiveMap({ activities, selectedActivity, onActivitySelect }: InteractiveMapProps) {
   const mapRef = useRef<HTMLDivElement>(null)
   const mapInstanceRef = useRef<any>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [mapError, setMapError] = useState<string | null>(null)
   const [isFullscreen, setIsFullscreen] = useState(false)
+  const [userLocation, setUserLocation] = useState<[number, number] | null>(null)
+
+  // Request user's location on mount
+  useEffect(() => {
+    if (typeof window !== "undefined" && "geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setUserLocation([position.coords.latitude, position.coords.longitude])
+        },
+        (error) => {
+          console.log("Geolocation not available or denied:", error.message)
+          // Will use default location
+        },
+        { enableHighAccuracy: false, timeout: 5000, maximumAge: 300000 }
+      )
+    }
+  }, [])
 
   useEffect(() => {
     let isMounted = true
@@ -54,12 +75,15 @@ export function InteractiveMap({ activities, selectedActivity, onActivitySelect 
 
         if (!isMounted || !mapRef.current) return
 
+        // Use user's location if available, otherwise fall back to default
+        const center = userLocation || DEFAULT_CENTER
+
         const map = L.map(mapRef.current, {
           zoomControl: true,
           scrollWheelZoom: true,
           doubleClickZoom: true,
           touchZoom: true,
-        }).setView([40.7128, -74.006], 10)
+        }).setView(center, DEFAULT_ZOOM)
 
         // Dark-themed map tiles to match the design
         const tileLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
@@ -93,7 +117,14 @@ export function InteractiveMap({ activities, selectedActivity, onActivitySelect 
         mapInstanceRef.current = null
       }
     }
-  }, [])
+  }, [userLocation])
+
+  // Update map center when user location becomes available
+  useEffect(() => {
+    if (mapInstanceRef.current && userLocation && activities.length === 0 && !selectedActivity) {
+      mapInstanceRef.current.setView(userLocation, DEFAULT_ZOOM)
+    }
+  }, [userLocation, activities.length, selectedActivity])
 
   useEffect(() => {
     if (!mapInstanceRef.current || activities.length === 0) return
