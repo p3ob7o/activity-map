@@ -192,12 +192,13 @@ export function InteractiveMap({ activities, selectedActivity, onActivitySelect 
       } else {
         // Multiple activities view - use clustering for start markers
         const clusterGroup = L.markerClusterGroup({
-          maxClusterRadius: 50,
+          maxClusterRadius: 40, // Reduced from 50 for tighter clustering
           spiderfyOnMaxZoom: true,
           showCoverageOnHover: false,
           zoomToBoundsOnClick: false, // We'll handle click manually for better control
           animate: true,
           animateAddingMarkers: true,
+          disableClusteringAtZoom: 15, // Show individual markers at zoom 15+
           iconCreateFunction: (cluster: any) => {
             const count = cluster.getChildCount()
             let size = 'small'
@@ -222,34 +223,14 @@ export function InteractiveMap({ activities, selectedActivity, onActivitySelect 
           }
         })
 
-        // Custom cluster click handler - zoom to show all FULL activity routes in the cluster
+        // Custom cluster click handler - zoom to level 15+ to show individual markers (clustering disabled at 15+)
         clusterGroup.on('clusterclick', (e: any) => {
           const cluster = e.layer
-          const childMarkers = cluster.getAllChildMarkers()
+          const clusterCenter = cluster.getLatLng()
           
-          if (childMarkers.length > 0) {
-            // Collect ALL coordinates from ALL activity routes in this cluster
-            const allRouteCoordinates: [number, number][] = []
-            
-            childMarkers.forEach((marker: any) => {
-              // Each marker stores its full route coordinates
-              if (marker.options.routeCoordinates) {
-                allRouteCoordinates.push(...marker.options.routeCoordinates)
-              }
-            })
-            
-            if (allRouteCoordinates.length > 0) {
-              // Calculate bounds from all route coordinates (not just start points)
-              const routeBounds = getBounds(allRouteCoordinates)
-              if (routeBounds) {
-                map.fitBounds(routeBounds, {
-                  padding: [40, 40],
-                  maxZoom: 16,
-                  animate: true
-                })
-              }
-            }
-          }
+          // Zoom to level 15 centered on the cluster - this will show individual markers
+          // since disableClusteringAtZoom is set to 15
+          map.setView(clusterCenter, 15, { animate: true })
         })
 
         activities.forEach((activity, index) => {
