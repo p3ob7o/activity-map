@@ -195,8 +195,9 @@ export function InteractiveMap({ activities, selectedActivity, onActivitySelect 
           maxClusterRadius: 50,
           spiderfyOnMaxZoom: true,
           showCoverageOnHover: false,
-          zoomToBoundsOnClick: true,
-          disableClusteringAtZoom: 15,
+          zoomToBoundsOnClick: false, // We'll handle click manually for better control
+          animate: true,
+          animateAddingMarkers: true,
           iconCreateFunction: (cluster: any) => {
             const count = cluster.getChildCount()
             let size = 'small'
@@ -221,6 +222,36 @@ export function InteractiveMap({ activities, selectedActivity, onActivitySelect 
           }
         })
 
+        // Custom cluster click handler - zoom to show all FULL activity routes in the cluster
+        clusterGroup.on('clusterclick', (e: any) => {
+          const cluster = e.layer
+          const childMarkers = cluster.getAllChildMarkers()
+          
+          if (childMarkers.length > 0) {
+            // Collect ALL coordinates from ALL activity routes in this cluster
+            const allRouteCoordinates: [number, number][] = []
+            
+            childMarkers.forEach((marker: any) => {
+              // Each marker stores its full route coordinates
+              if (marker.options.routeCoordinates) {
+                allRouteCoordinates.push(...marker.options.routeCoordinates)
+              }
+            })
+            
+            if (allRouteCoordinates.length > 0) {
+              // Calculate bounds from all route coordinates (not just start points)
+              const routeBounds = getBounds(allRouteCoordinates)
+              if (routeBounds) {
+                map.fitBounds(routeBounds, {
+                  padding: [40, 40],
+                  maxZoom: 16,
+                  animate: true
+                })
+              }
+            }
+          }
+        })
+
         activities.forEach((activity, index) => {
           if (!activity.map?.summary_polyline) return
 
@@ -242,7 +273,7 @@ export function InteractiveMap({ activities, selectedActivity, onActivitySelect 
             onActivitySelect?.(activity)
           })
 
-          // Add start marker to cluster group
+          // Add start marker to cluster group (only start markers, no end markers in multi-activity view)
           if (coordinates.length > 0) {
             const startIcon = L.divIcon({
               className: "custom-marker",
@@ -251,28 +282,18 @@ export function InteractiveMap({ activities, selectedActivity, onActivitySelect 
               iconAnchor: [8, 8],
             })
 
-            const startMarker = L.marker(coordinates[0], { icon: startIcon })
+            // Store the full route coordinates on the marker so we can use them for cluster bounds
+            const startMarker = L.marker(coordinates[0], { 
+              icon: startIcon,
+              routeCoordinates: coordinates  // Store full route for cluster bounds calculation
+            })
             startMarker.on("click", () => {
               onActivitySelect?.(activity)
             })
             // Add to cluster group instead of map directly
             clusterGroup.addLayer(startMarker)
           }
-
-          // End markers are not clustered - add directly to map
-          if (coordinates.length > 1) {
-            const endIcon = L.divIcon({
-              className: "custom-marker",
-              html: `<div style="background-color: ${color}; width: 8px; height: 8px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);"></div>`,
-              iconSize: [12, 12],
-              iconAnchor: [6, 6],
-            })
-
-            const endMarker = L.marker(coordinates[coordinates.length - 1], { icon: endIcon }).addTo(map)
-            endMarker.on("click", () => {
-              onActivitySelect?.(activity)
-            })
-          }
+          // Note: End markers removed in multi-activity view to avoid overlap with clusters
         })
 
         // Add cluster group to map
@@ -320,7 +341,7 @@ export function InteractiveMap({ activities, selectedActivity, onActivitySelect 
           <h2 className="font-serif text-xl md:text-2xl text-foreground font-normal mb-1">Interactive Map</h2>
           <p className="text-sm text-muted-foreground">Your bike rides will be displayed here</p>
         </div>
-        <div className="w-full h-64 md:h-96 relative bg-card border-t border-border flex items-center justify-center">
+        <div className="w-full aspect-square relative bg-card border-t border-border flex items-center justify-center">
           <div className="text-center">
             <MapPin className="w-12 h-12 text-muted-foreground mx-auto mb-2" />
             <p className="text-muted-foreground">{mapError}</p>
@@ -375,7 +396,7 @@ export function InteractiveMap({ activities, selectedActivity, onActivitySelect 
         </div>
 
         {/* Map Container */}
-        <div className={`w-full relative bg-card border-t border-border ${isFullscreen ? "h-[calc(100vh-120px)]" : "h-64 md:h-96"}`}>
+        <div className={`w-full relative bg-card border-t border-border ${isFullscreen ? "h-[calc(100vh-120px)]" : "aspect-square"}`}>
           {/* Grid Pattern Background */}
           <div 
             className="absolute inset-0 opacity-30 pointer-events-none" 
@@ -388,7 +409,7 @@ export function InteractiveMap({ activities, selectedActivity, onActivitySelect 
           <div
             ref={mapRef}
             className="w-full h-full touch-manipulation relative z-10"
-            style={{ minHeight: isFullscreen ? "calc(100vh - 120px)" : "256px" }}
+            style={{ minHeight: isFullscreen ? "calc(100vh - 120px)" : "100%" }}
           />
           
           {isLoading && (
