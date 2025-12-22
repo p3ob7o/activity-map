@@ -234,3 +234,73 @@ input:focus-visible {
     display: none;
   }
 }
+
+/* Leaflet marker cluster custom styles - dark theme */
+.custom-cluster-icon {
+  background: transparent !important;
+}
+
+.cluster-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #262626;
+  border: 2px solid #404040;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  color: #f5f5f5;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cluster-marker:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+}
+
+.cluster-marker.cluster-small {
+  width: 36px;
+  height: 36px;
+  font-size: 12px;
+}
+
+.cluster-marker.cluster-medium {
+  width: 44px;
+  height: 44px;
+  font-size: 14px;
+  background: #333333;
+  border-color: #525252;
+}
+
+.cluster-marker.cluster-large {
+  width: 52px;
+  height: 52px;
+  font-size: 16px;
+  background: #404040;
+  border-color: #737373;
+}
+
+/* Override default leaflet cluster styles */
+.marker-cluster-small,
+.marker-cluster-medium,
+.marker-cluster-large {
+  background-color: transparent !important;
+}
+
+.marker-cluster-small div,
+.marker-cluster-medium div,
+.marker-cluster-large div {
+  background-color: transparent !important;
+}
+
+/* Spider leg styling for dark theme */
+.leaflet-cluster-anim .leaflet-marker-icon,
+.leaflet-cluster-anim .leaflet-marker-shadow {
+  transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+}
+
+/* Hide default cluster div styling */
+.leaflet-marker-icon.marker-cluster {
+  background: transparent !important;
+}

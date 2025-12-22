@@ -129,109 +129,166 @@ export function InteractiveMap({ activities, selectedActivity, onActivitySelect 
   useEffect(() => {
     if (!mapInstanceRef.current || activities.length === 0) return
 
-    const L = require("leaflet")
-    const map = mapInstanceRef.current
+    const loadMarkersAndClusters = async () => {
+      const L = require("leaflet")
+      await import("leaflet.markercluster")
+      await import("leaflet.markercluster/dist/MarkerCluster.css")
+      await import("leaflet.markercluster/dist/MarkerCluster.Default.css")
+      
+      const map = mapInstanceRef.current
+      if (!map) return
 
-    map.eachLayer((layer: any) => {
-      if (layer instanceof L.Polyline || layer instanceof L.Marker) {
-        map.removeLayer(layer)
-      }
-    })
-
-    const allCoordinates: [number, number][] = []
-    const colors = ["#3b82f6", "#f59e0b", "#dc2626", "#059669", "#7c3aed"]
-
-    if (selectedActivity) {
-      if (selectedActivity.map?.summary_polyline) {
-        const coordinates = decodePolyline(selectedActivity.map.summary_polyline)
-        if (coordinates.length > 0) {
-          const polyline = L.polyline(coordinates, {
-            color: "#ef4444",
-            weight: 3,
-            opacity: 1,
-          }).addTo(map)
-
-          const startIcon = L.divIcon({
-            className: "custom-marker",
-            html: `<div style="background-color: #ef4444; width: 16px; height: 16px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.4);"></div>`,
-            iconSize: [22, 22],
-            iconAnchor: [11, 11],
-          })
-          L.marker(coordinates[0], { icon: startIcon }).addTo(map)
-
-          if (coordinates.length > 1) {
-            const endIcon = L.divIcon({
-              className: "custom-marker",
-              html: `<div style="background-color: #ef4444; width: 12px; height: 12px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.4);"></div>`,
-              iconSize: [18, 18],
-              iconAnchor: [9, 9],
-            })
-            L.marker(coordinates[coordinates.length - 1], { icon: endIcon }).addTo(map)
-          }
-
-          const bounds = getBounds(coordinates)
-          if (bounds) {
-            map.fitBounds(bounds, { padding: [40, 40] })
-          }
-        }
-      }
-    } else {
-      activities.forEach((activity, index) => {
-        if (!activity.map?.summary_polyline) return
-
-        const coordinates = decodePolyline(activity.map.summary_polyline)
-        if (coordinates.length === 0) return
-
-        allCoordinates.push(...coordinates)
-
-        const color = colors[index % colors.length]
-
-        const polyline = L.polyline(coordinates, {
-          color: color,
-          weight: 2,
-          opacity: 0.6,
-        }).addTo(map)
-
-        polyline.on("click", () => {
-          onActivitySelect?.(activity)
-        })
-
-        if (coordinates.length > 0) {
-          const startIcon = L.divIcon({
-            className: "custom-marker",
-            html: `<div style="background-color: ${color}; width: 12px; height: 12px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);"></div>`,
-            iconSize: [16, 16],
-            iconAnchor: [8, 8],
-          })
-
-          const startMarker = L.marker(coordinates[0], { icon: startIcon }).addTo(map)
-          startMarker.on("click", () => {
-            onActivitySelect?.(activity)
-          })
-        }
-
-        if (coordinates.length > 1) {
-          const endIcon = L.divIcon({
-            className: "custom-marker",
-            html: `<div style="background-color: ${color}; width: 8px; height: 8px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);"></div>`,
-            iconSize: [12, 12],
-            iconAnchor: [6, 6],
-          })
-
-          const endMarker = L.marker(coordinates[coordinates.length - 1], { icon: endIcon }).addTo(map)
-          endMarker.on("click", () => {
-            onActivitySelect?.(activity)
-          })
+      // Remove existing layers (polylines, markers, and cluster groups)
+      map.eachLayer((layer: any) => {
+        if (layer instanceof L.Polyline || layer instanceof L.Marker || layer instanceof L.MarkerClusterGroup) {
+          map.removeLayer(layer)
         }
       })
 
-      if (allCoordinates.length > 0) {
-        const bounds = getBounds(allCoordinates)
-        if (bounds) {
-          map.fitBounds(bounds, { padding: [20, 20] })
+      // Also remove any stored cluster group
+      if (mapInstanceRef.current.clusterGroup) {
+        map.removeLayer(mapInstanceRef.current.clusterGroup)
+        mapInstanceRef.current.clusterGroup = null
+      }
+
+      const allCoordinates: [number, number][] = []
+      const colors = ["#3b82f6", "#f59e0b", "#dc2626", "#059669", "#7c3aed"]
+
+      if (selectedActivity) {
+        // Single activity view - no clustering needed
+        if (selectedActivity.map?.summary_polyline) {
+          const coordinates = decodePolyline(selectedActivity.map.summary_polyline)
+          if (coordinates.length > 0) {
+            L.polyline(coordinates, {
+              color: "#ef4444",
+              weight: 3,
+              opacity: 1,
+            }).addTo(map)
+
+            const startIcon = L.divIcon({
+              className: "custom-marker",
+              html: `<div style="background-color: #ef4444; width: 16px; height: 16px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.4);"></div>`,
+              iconSize: [22, 22],
+              iconAnchor: [11, 11],
+            })
+            L.marker(coordinates[0], { icon: startIcon }).addTo(map)
+
+            if (coordinates.length > 1) {
+              const endIcon = L.divIcon({
+                className: "custom-marker",
+                html: `<div style="background-color: #ef4444; width: 12px; height: 12px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.4);"></div>`,
+                iconSize: [18, 18],
+                iconAnchor: [9, 9],
+              })
+              L.marker(coordinates[coordinates.length - 1], { icon: endIcon }).addTo(map)
+            }
+
+            const bounds = getBounds(coordinates)
+            if (bounds) {
+              map.fitBounds(bounds, { padding: [40, 40] })
+            }
+          }
+        }
+      } else {
+        // Multiple activities view - use clustering for start markers
+        const clusterGroup = L.markerClusterGroup({
+          maxClusterRadius: 50,
+          spiderfyOnMaxZoom: true,
+          showCoverageOnHover: false,
+          zoomToBoundsOnClick: true,
+          disableClusteringAtZoom: 15,
+          iconCreateFunction: (cluster: any) => {
+            const count = cluster.getChildCount()
+            let size = 'small'
+            let dimensions = 36
+            if (count >= 10) {
+              size = 'medium'
+              dimensions = 44
+            }
+            if (count >= 25) {
+              size = 'large'
+              dimensions = 52
+            }
+            
+            return L.divIcon({
+              html: `<div class="cluster-marker cluster-${size}">
+                <span>${count}</span>
+              </div>`,
+              className: 'custom-cluster-icon',
+              iconSize: L.point(dimensions, dimensions),
+              iconAnchor: [dimensions / 2, dimensions / 2],
+            })
+          }
+        })
+
+        activities.forEach((activity, index) => {
+          if (!activity.map?.summary_polyline) return
+
+          const coordinates = decodePolyline(activity.map.summary_polyline)
+          if (coordinates.length === 0) return
+
+          allCoordinates.push(...coordinates)
+
+          const color = colors[index % colors.length]
+
+          // Add polyline to map
+          const polyline = L.polyline(coordinates, {
+            color: color,
+            weight: 2,
+            opacity: 0.6,
+          }).addTo(map)
+
+          polyline.on("click", () => {
+            onActivitySelect?.(activity)
+          })
+
+          // Add start marker to cluster group
+          if (coordinates.length > 0) {
+            const startIcon = L.divIcon({
+              className: "custom-marker",
+              html: `<div style="background-color: ${color}; width: 12px; height: 12px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);"></div>`,
+              iconSize: [16, 16],
+              iconAnchor: [8, 8],
+            })
+
+            const startMarker = L.marker(coordinates[0], { icon: startIcon })
+            startMarker.on("click", () => {
+              onActivitySelect?.(activity)
+            })
+            // Add to cluster group instead of map directly
+            clusterGroup.addLayer(startMarker)
+          }
+
+          // End markers are not clustered - add directly to map
+          if (coordinates.length > 1) {
+            const endIcon = L.divIcon({
+              className: "custom-marker",
+              html: `<div style="background-color: ${color}; width: 8px; height: 8px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);"></div>`,
+              iconSize: [12, 12],
+              iconAnchor: [6, 6],
+            })
+
+            const endMarker = L.marker(coordinates[coordinates.length - 1], { icon: endIcon }).addTo(map)
+            endMarker.on("click", () => {
+              onActivitySelect?.(activity)
+            })
+          }
+        })
+
+        // Add cluster group to map
+        map.addLayer(clusterGroup)
+        mapInstanceRef.current.clusterGroup = clusterGroup
+
+        if (allCoordinates.length > 0) {
+          const bounds = getBounds(allCoordinates)
+          if (bounds) {
+            map.fitBounds(bounds, { padding: [20, 20] })
+          }
         }
       }
     }
+
+    loadMarkersAndClusters()
   }, [activities, selectedActivity, onActivitySelect])
 
   const toggleFullscreen = () => {
