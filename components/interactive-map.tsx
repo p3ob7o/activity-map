@@ -320,7 +320,7 @@ export function InteractiveMap({ activities, selectedActivity, onActivitySelect 
         <div className="absolute inset-0 bg-background/50 pointer-events-none z-0"></div>
         <div className="relative z-10 p-6">
           <h2 className="font-serif text-xl md:text-2xl text-foreground font-normal mb-1">Interactive Map</h2>
-          <p className="text-sm text-muted-foreground">Your bike rides will be displayed here</p>
+          <p className="text-sm text-muted-foreground">Your activities will be displayed here</p>
         </div>
         <div className="w-full aspect-square relative bg-card border-t border-border flex items-center justify-center">
           <div className="text-center">
@@ -352,8 +352,8 @@ export function InteractiveMap({ activities, selectedActivity, onActivitySelect 
               {activities.length > 0
                 ? selectedActivity
                   ? `Showing route: ${selectedActivity.name}`
-                  : `Showing ${activities.length} bike rides. Click on any route to see details.`
-                : "Your bike rides will be displayed here"}
+                  : `Showing ${activities.length} activities. Click on any route to see details.`
+                : "Your activities will be displayed here"}
             </p>
           </div>
           <Button
