@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { Bike, ChevronLeft, ChevronRight } from "lucide-react"
+import { Activity, ChevronLeft, ChevronRight } from "lucide-react"
 
 interface StravaActivity {
   id: number
@@ -67,12 +67,12 @@ export function ActivityList({
     <section className="rounded-xl border border-border bg-card overflow-hidden">
       <div className="p-6 border-b border-border">
         <h2 className="font-serif text-xl md:text-2xl text-foreground font-normal">
-          {activeFilterCount > 0 ? "Filtered Rides" : "Recent Rides"}
+          {activeFilterCount > 0 ? "Filtered Activities" : "Recent Activities"}
         </h2>
         <p className="text-sm text-muted-foreground mt-1">
           {activeFilterCount > 0
-            ? `Showing ${activities.length} rides matching your filters`
-            : "Your latest cycling activities"}
+            ? `Showing ${activities.length} activities matching your filters`
+            : "Your latest activities"}
         </p>
       </div>
       
@@ -80,7 +80,7 @@ export function ActivityList({
         {loading ? (
           <div className="text-center py-8">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto"></div>
-            <p className="mt-2 text-muted-foreground text-sm">Loading rides...</p>
+            <p className="mt-2 text-muted-foreground text-sm">Loading activities...</p>
           </div>
         ) : activities.length > 0 ? (
           <div className="space-y-4">
@@ -153,8 +153,8 @@ export function ActivityList({
           </div>
         ) : activeFilterCount > 0 ? (
           <div className="text-center py-8">
-            <Bike className="w-12 h-12 text-muted-foreground mx-auto mb-2" />
-            <p className="text-muted-foreground text-sm">No rides match your current filters</p>
+            <Activity className="w-12 h-12 text-muted-foreground mx-auto mb-2" />
+            <p className="text-muted-foreground text-sm">No activities match your current filters</p>
             <Button 
               onClick={onClearFilters} 
               variant="outline" 
@@ -165,8 +165,8 @@ export function ActivityList({
           </div>
         ) : (
           <div className="text-center py-8">
-            <Bike className="w-12 h-12 text-muted-foreground mx-auto mb-2" />
-            <p className="text-muted-foreground text-sm">No bike rides found</p>
+            <Activity className="w-12 h-12 text-muted-foreground mx-auto mb-2" />
+            <p className="text-muted-foreground text-sm">No activities found</p>
             <Button 
               onClick={onRefreshData} 
               variant="outline" 

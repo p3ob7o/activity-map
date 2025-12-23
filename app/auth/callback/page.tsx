@@ -3,7 +3,7 @@
 import { useEffect } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Bike } from "lucide-react"
+import { Loader2 } from "lucide-react"
 
 export default function AuthCallback() {
   const router = useRouter()
@@ -77,14 +77,14 @@ export default function AuthCallback() {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4 w-16 h-16 bg-primary rounded-full flex items-center justify-center">
-            <Bike className="w-8 h-8 text-primary-foreground animate-spin" />
+            <Loader2 className="w-8 h-8 text-primary-foreground animate-spin" />
           </div>
           <CardTitle>Connecting to Strava</CardTitle>
           <CardDescription>Please wait while we authenticate your account...</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex justify-center">
-            <div className="animate-pulse text-muted-foreground">Setting up your ride tracker...</div>
+            <div className="animate-pulse text-muted-foreground">Setting up your activity tracker...</div>
           </div>
         </CardContent>
       </Card>

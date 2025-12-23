@@ -85,13 +85,13 @@ export function ActivityFiltersComponent({
             {/* Search */}
             <div className="space-y-2">
               <Label htmlFor="search" className="text-xs text-muted-foreground font-medium ml-1">
-                Search rides
+                Search activities
               </Label>
               <div className="relative group">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-blue-500 transition-colors" />
                 <Input
                   id="search"
-                  placeholder="Search by ride name..."
+                  placeholder="Search by activity name..."
                   value={filters.searchQuery}
                   onChange={(e) => updateFilter("searchQuery", e.target.value)}
                   className="w-full bg-input border border-border rounded-lg py-2.5 pl-10 pr-4 text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 transition-all"

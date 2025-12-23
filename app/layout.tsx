@@ -20,8 +20,8 @@ const ptSerif = PT_Serif({
 })
 
 export const metadata: Metadata = {
-  title: "Strava Ride Tracker",
-  description: "Track and visualize your bike rides with interactive maps",
+  title: "Strava Activity Map",
+  description: "Track and visualize all your Strava activities with interactive maps",
   generator: "v0.app",
 }
 
